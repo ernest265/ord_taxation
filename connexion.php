@@ -1,11 +1,3 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <link rel="manifest" href="manifest.json">
-  <!-- autres balises -->
-</head>
-<body>
 <?php
 session_start();
 $conn = new PDO('mysql:host=localhost;dbname=ordonnancement', 'root', '');
@@ -44,7 +36,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-
-  <!-- contenu -->
-</body>
-</html>

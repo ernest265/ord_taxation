@@ -2,7 +2,6 @@
 <html lang="fr">
 <head>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.png" type="image/png">
   <meta charset="UTF-8">
   <title>Note de Taxation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -85,13 +84,6 @@
   </style>
 </head>
 <body>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js')
-      .then(reg => console.log('Service Worker enregistré ✅'))
-      .catch(err => console.error('Échec de l’enregistrement du SW ❌', err));
-  });
-}
 
   <header>
     <h1>Note de Taxation</h1>
