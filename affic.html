@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png" type="image/png">
+  <meta charset="UTF-8">
+  <title>Consultation des Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 1.5em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      overflow-x: auto;
+      display: block;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      font-size: 0.95em;
+    }
+
+    th {
+      background-color: #2F3BA2;
+      color: white;
+    }
+
+    button {
+      padding: 10px;
+      margin-top: 20px;
+      width: 100%;
+      font-size: 1em;
+      background-color: #2F3BA2;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1e2a7a;
+    }
+
+    .recu {
+      display: none;
+      background: white;
+      padding: 30px;
+      border: 2px solid #2F3BA2;
+      margin-top: 20px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+      font-family: 'Courier New', monospace;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .recu h3 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.2em;
+      text-transform: uppercase;
+    }
+
+    .recu p {
+      margin: 6px 0;
+      font-size: 0.95em;
+      line-height: 1.4;
+    }
+
+    .recu hr {
+      margin-top: 20px;
+      border: none;
+      border-top: 1px dashed #999;
+    }
+
+    .signature {
+      text-align: right;
+      margin-top: 30px;
+    }
+
+    @media screen and (max-width: 600px) {
+      h2 {
+        font-size: 1.2em;
+      }
+
+      th, td {
+        font-size: 0.85em;
+        padding: 6px;
+      }
+
+      button {
+        font-size: 0.9em;
+        padding: 8px;
+      }
+
+      .recu {
+        width: 90%;
+        font-size: 0.95em;
+        padding: 15px;
+        border-width: 1px;
+      }
+
+      .recu p {
+        font-size: 0.9em;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      table, button, h2 {
+        display: none !important;
+      }
+
+      .recu {
+        display: block !important;
+        border: none;
+        max-width: 100%;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>📋 Liste des Notes de Taxation</h2>
+
+  <table id="tableNotes">
+    <thead>
+      <tr>
+        <th>Comptable</th>
+        <th>Numéro</th>
+        <th>Date</th>
+        <th>Montant Ordre</th>
+        <th>Montant Reçu</th>
+        <th>Utilisateur</th>
+        <th>Reçu</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button onclick="synchroniserAvecServeur()">🔄 Synchroniser avec le serveur</button>
+
+  <div class="recu" id="recu">
+    <h3>📄 Reçu de Taxation</h3>
+    <div id="recuContent"></div>
+    <hr>
+    <p class="signature">Signature de l’agent : ____________________</p>
+  </div>
+
+  <script>
+    const notes = JSON.parse(localStorage.getItem('notes')) || [];
+    const tbody = document.querySelector('#tableNotes tbody');
+
+    notes.forEach((note, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${note.nom_comptable}</td>
+        <td>${note.numero_note}</td>
+        <td>${note.date_ordre}</td>
+        <td>${note.montant_ordre}</td>
+        <td>${note.montant_recu}</td>
+        <td>${note.utilisateur}</td>
+        <td><button onclick="imprimerRecu(${index})">🧾</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    function imprimerRecu(index) {
+      const note = notes[index];
+      const contenu = `
+        <p><strong>Nom comptable :</strong> ${note.nom_comptable}</p>
+        <p><strong>Numéro de la note :</strong> ${note.numero_note}</p>
+        <p><strong>Date de l’ordre :</strong> ${note.date_ordre}</p>
+        <p><strong>Montant de l’ordre :</strong> ${note.montant_ordre} FC</p>
+        <p><strong>Montant reçu :</strong> ${note.montant_recu} FC</p>
+        <p><strong>Utilisateur :</strong> ${note.utilisateur}</p>
+        <p><strong>Date de soumission :</strong> ${new Date(note.date_soumission).toLocaleString()}</p>
+      `;
+      const recuDiv = document.getElementById('recu');
+      document.getElementById('recuContent').innerHTML = contenu;
+      recuDiv.style.display = 'block';
+
+      window.print();
+
+      recuDiv.style.display = 'none';
+    }
+
+    function synchroniserAvecServeur() {
+      if (notes.length === 0) {
+        alert("Aucune note à synchroniser.");
+        return;
+      }
+
+      fetch('synch.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(notes)
+      })
+      .then(response => response.text())
+      .then(data => {
+        alert('✅ Synchronisation réussie : ' + data);
+        localStorage.removeItem('notes');
+        location.reload();
+      })
+      .catch(error => {
+        alert('❌ Erreur de synchronisation : ' + error);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png" type="image/png">
+  <meta charset="UTF-8">
+  <title>Note de Taxation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+  
+  .action-bar {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 700px;
+  margin: 20px auto;
+}
+
+.bouton-compact {
+  padding: 6px 10px;
+  font-size: 14px;
+  background-color: #2F3BA2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.bouton-compact:hover {
+  background-color: #1e2a7a;
+}
+
+  .bouton-compact {
+  padding: 6px 10px;
+  font-size: 14px;
+  width: auto;
+  min-width: 100px;
+  background-color: #2F3BA2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.bouton-compact:hover {
+  background-color: #1e2a7a;
+}
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2F3BA2;
+    }
+
+    #noteForm {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #2F3BA2;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1e2a7a;
+    }
+
+    #nomUtilisateur {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 480px) {
+      input, button {
+        font-size: 14px;
+        padding: 10px;
+      }
+
+      #noteForm {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Formulaire de Taxation</h2>
+  <p id="nomUtilisateur"></p>
+
+  <form id="noteForm">
+    <input type="text" name="nom_comptable" placeholder="Nom comptable" required>
+    <input type="text" name="numero_note" placeholder="Numéro de la note" required>
+    <input type="date" name="date_ordre" required>
+    <input type="number" name="montant_ordre" placeholder="Montant de l’ordre" required>
+    <input type="number" name="montant_recu" placeholder="Montant reçu" required>
+    <button type="submit">Enregistrer localement</button>
+
+  </form>
+ 
+	<p style="text-align:center; margin-top:10px;">
+  👉 <a href="affic.html" style="color:#2F3BA2; text-decoration: underline;">Consulter les notes enregistrées</a>
+</p>
+
+
+
+  <script>
+    const utilisateurConnecte = localStorage.getItem('utilisateurConnecte') || 'Anonyme';
+    document.getElementById('nomUtilisateur').textContent = `Connecté en tant que : ${utilisateurConnecte}`;
+
+    document.getElementById('noteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = {
+        nom_comptable: this.nom_comptable.value,
+        numero_note: this.numero_note.value,
+        date_ordre: this.date_ordre.value,
+        montant_ordre: this.montant_ordre.value,
+        montant_recu: this.montant_recu.value,
+        utilisateur: utilisateurConnecte,
+        date_soumission: new Date().toISOString()
+      };
+
+      let notes = JSON.parse(localStorage.getItem('notes')) || [];
+      notes.push(formData);
+      localStorage.setItem('notes', JSON.stringify(notes));
+
+      this.reset();
+      alert("Note enregistrée localement !");
+    });
+  </script>
+</body>
+</html>
